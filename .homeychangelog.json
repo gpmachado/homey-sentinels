@@ -40,5 +40,8 @@
   },
   "1.0.13": {
     "en": "Flow cards, widget names and settings, and the Settings page now follow Homey's language: English, Dutch, German, French, Italian, Spanish, Swedish, Norwegian and Danish. New Diagnostics tab in Settings: version, history database, last save, memory, Homey's CPU and memory warnings, the last error and each monitor's last reading, with a Copy report button for bug reports. Lighter start: groups and the history clean-up wait a moment after the monitors, so Homey rarely warns about CPU when the app starts. Widgets pause while the dashboard is not on screen, and a group member that resends the same value no longer re-checks the group."
+  },
+  "1.0.14": {
+    "en": "Privacy: the history database is now encrypted. Homey makes an app's files readable on the local network, so every recorded reading is stored encrypted with a key kept in the app's own settings; an existing history is encrypted in place the first time the app starts. Widget previews now have a transparent background in light and dark, and the app has a support link."
   }
 }

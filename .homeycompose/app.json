@@ -1,6 +1,6 @@
 {
   "id": "com.gpm.sentinels",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -32,6 +32,11 @@
   "category": [
     "tools"
   ],
+  "support": "https://github.com/gpmachado/homey-sentinels/issues",
+  "bugs": {
+    "url": "https://github.com/gpmachado/homey-sentinels/issues"
+  },
+  "source": "https://github.com/gpmachado/homey-sentinels",
   "brandColor": "#FF6D00",
   "permissions": [
     "homey:manager:api"

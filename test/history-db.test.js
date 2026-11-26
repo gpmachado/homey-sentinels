@@ -1,11 +1,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const SentinelStore = require('../lib/store');
-const { openHistoryDb } = require('../lib/history-db');
+const { openHistoryDb, removeOtherHistoryFiles } = require('../lib/history-db');
 
 function homeySettings(initial = {}) {
   const data = {};
@@ -212,26 +213,26 @@ test('without a database and without a v3 store the store keeps everything in th
   assert.deepEqual(Object.keys(settings.raw), ['sentinels:v2']);
 });
 
-test('an unreadable row is skipped with a log line instead of stopping the load, and the series is rewritten without it', async () => {
+test('an unreadable block is skipped with a log line instead of stopping the load, and the series is rewritten without it', async () => {
   const { file } = tempDb();
   const settings = homeySettings();
-  let history = openHistoryDb(file);
+  let history = openHistoryDb(file, { chunkRows: 10 });
   const { store, activity } = await populated(settings, history);
   await store.save();
   history.close();
   const { DatabaseSync } = require('node:sqlite');
   const raw = new DatabaseSync(file);
-  raw.prepare("UPDATE series SET row = '{broken' WHERE monitor = ? AND tag = 'p' AND idx = 3").run(activity.id);
+  raw.prepare("UPDATE chunks SET data = '{broken' WHERE monitor = ? AND tag = 'p' AND chunk = 0").run(activity.id);
   raw.close();
   const logs = [];
-  history = openHistoryDb(file, { log: (m) => logs.push(m) });
+  history = openHistoryDb(file, { log: (m) => logs.push(m), chunkRows: 10 });
   const reloaded = new SentinelStore(settings, { history });
   await reloaded.load();
-  assert.equal(reloaded.data.monitors[activity.id].periods.length, 49);
+  assert.equal(reloaded.data.monitors[activity.id].periods.length, 40); // the first block of 10 is lost
   assert.ok(logs.some((m) => m.includes('unreadable')));
   await reloaded.save();
   const after = history.load(activity.id, 'p');
-  assert.equal(after.length, 49);
+  assert.equal(after.length, 40);
   assert.ok(!history.isDamaged(activity.id, 'c'));
   history.close();
 });
@@ -342,4 +343,169 @@ test('a leftover v2 key next to a working v3 store is removed', async () => {
   const reloaded = new SentinelStore(settings, { history });
   await reloaded.load();
   assert.deepEqual(Object.keys(settings.raw), ['sentinels:v3']);
+});
+
+// Homey serves /userdata on the local network without authentication: with a key, the file holds no readable history.
+test('with a key every row is encrypted: the series round-trip, and the file has no readable history in it', async () => {
+  const { file } = tempDb();
+  const key = crypto.randomBytes(32);
+  const settings = homeySettings();
+  const history = openHistoryDb(file, { key });
+  const { store, activity } = await populated(settings, history);
+  await store.save();
+  history.checkpoint();
+  history.close();
+  const bytes = Buffer.concat([file, `${file}-wal`].filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f))).toString('latin1');
+  const marker = String(activity.periods[0].startedAt);
+  assert.ok(!bytes.includes(marker) && !bytes.includes('STANDBY') && !bytes.includes('ACTIVE'), 'no plain row in the file');
+  const reopened = openHistoryDb(file, { key });
+  const reloaded = new SentinelStore(settings, { history: reopened });
+  await reloaded.load();
+  assert.deepEqual(reloaded.data.monitors[activity.id].periods, activity.periods);
+  assert.deepEqual(reloaded.data.monitors[activity.id].cycles, activity.cycles);
+  reopened.close();
+});
+
+test('rows encrypted with another key read as unreadable, are skipped and the series is marked for rewriting', async () => {
+  const { file } = tempDb();
+  const settings = homeySettings();
+  const history = openHistoryDb(file, { key: crypto.randomBytes(32) });
+  const { store, activity } = await populated(settings, history);
+  await store.save();
+  history.close();
+  const logs = [];
+  const other = openHistoryDb(file, { key: crypto.randomBytes(32), log: (m) => logs.push(m) });
+  assert.deepEqual(other.load(activity.id, 'p'), []);
+  assert.equal(other.isDamaged(activity.id, 'p'), true);
+  assert.ok(logs.some((m) => /unreadable/.test(m)));
+  other.close();
+});
+
+test('a database written before encryption is encrypted in place on open, keeps its history, and loses its plain pages', async () => {
+  const { file } = tempDb();
+  const settings = homeySettings();
+  const plain = openHistoryDb(file);
+  const { store, activity } = await populated(settings, plain);
+  await store.save();
+  plain.checkpoint();
+  plain.close();
+  assert.ok(fs.readFileSync(file).toString('latin1').includes(String(activity.periods[0].startedAt)), 'the plain file does hold the row');
+  fs.writeFileSync(path.join(path.dirname(file), `damaged-2026-01-01-abc-${path.basename(file)}`), 'old plain copy');
+  const key = crypto.randomBytes(32);
+  const logs = [];
+  const history = openHistoryDb(file, { key, log: (m) => logs.push(m) });
+  assert.ok(logs.some((m) => /encrypted \d+ block\(s\) written before encryption/.test(m)), logs.join(' | '));
+  const reloaded = new SentinelStore(settings, { history });
+  await reloaded.load();
+  assert.deepEqual(reloaded.data.monitors[activity.id].periods, activity.periods);
+  history.close();
+  const bytes = Buffer.concat([file, `${file}-wal`].filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f))).toString('latin1');
+  const marker = String(activity.periods[0].startedAt);
+  assert.ok(!bytes.includes(marker) && !bytes.includes('STANDBY') && !bytes.includes('ACTIVE'), 'the old plain rows are gone from the file');
+  assert.deepEqual(fs.readdirSync(path.dirname(file)).filter((name) => name.startsWith('damaged-')), []);
+});
+
+test('a key of the wrong size is refused', () => {
+  assert.throws(() => openHistoryDb(':memory:', { key: Buffer.alloc(16) }), /32 bytes/);
+});
+
+test('with a key, files of an earlier damaged database are deleted even when the live one opens empty', () => {
+  const { file } = tempDb();
+  const dir = path.dirname(file);
+  fs.writeFileSync(path.join(dir, `damaged-2026-01-01-abc-${path.basename(file)}`), 'SQLite format 3 plain rows');
+  fs.writeFileSync(path.join(dir, `damaged-2026-01-01-abc-${path.basename(file)}-wal`), 'plain wal');
+  fs.writeFileSync(path.join(dir, 'unrelated.txt'), 'kept');
+  const history = openHistoryDb(file, { key: crypto.randomBytes(32) });
+  history.close();
+  assert.deepEqual(fs.readdirSync(dir).filter((name) => name.startsWith('damaged-')), []);
+  assert.ok(fs.existsSync(path.join(dir, 'unrelated.txt')));
+});
+
+// The format before blocks: table `series`, one row per table row, plain JSON or `e1:` (encrypted one by one).
+function oldFormatDb(file, rows, key) {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(file);
+  db.exec('CREATE TABLE series (monitor TEXT NOT NULL, tag TEXT NOT NULL, idx INTEGER NOT NULL, row TEXT NOT NULL, PRIMARY KEY (monitor, tag, idx)) WITHOUT ROWID');
+  const put = db.prepare('INSERT INTO series VALUES (?, ?, ?, ?)');
+  rows.forEach(([monitor, tag, idx, value]) => {
+    let row = JSON.stringify(value);
+    if (key) {
+      const iv = crypto.randomBytes(12);
+      const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+      const body = Buffer.concat([cipher.update(row, 'utf8'), cipher.final()]);
+      row = `e1:${Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64')}`;
+    }
+    put.run(monitor, tag, idx, row);
+  });
+  db.close();
+}
+
+for (const encrypted of [false, true]) {
+  test(`rows of the older one-row format (${encrypted ? 'encrypted one by one' : 'plain'}) are moved into encrypted blocks, in order, with nothing readable left`, () => {
+    const { file } = tempDb();
+    const key = crypto.randomBytes(32);
+    const rows = Array.from({ length: 150 }, (_, i) => ['m1', 'p', i, [1790000000000 + i, i, 'ACTIVE']]).concat([['m2', 'c', 0, [7, 8]]]);
+    oldFormatDb(file, rows, encrypted ? key : null);
+    const logs = [];
+    const history = openHistoryDb(file, { key, log: (m) => logs.push(m) });
+    assert.ok(logs.some((m) => /moved 151 row\(s\) into 4 block\(s\), encrypted/.test(m)), logs.join(' | '));
+    assert.deepEqual(history.load('m1', 'p'), rows.slice(0, 150).map((r) => r[3]));
+    assert.deepEqual(history.load('m2', 'c'), [[7, 8]]);
+    assert.equal(history.isDamaged('m1', 'p'), false);
+    history.close();
+    const bytes = Buffer.concat([file, `${file}-wal`].filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f))).toString('latin1');
+    assert.ok(!bytes.includes('1790000000042') && !bytes.includes('ACTIVE'), 'nothing readable left');
+    const again = [];
+    openHistoryDb(file, { key, log: (m) => again.push(m) }).close();
+    assert.deepEqual(again, [], 'the move happens once');
+  });
+}
+
+test('an old row that cannot be read is left out of the blocks and its series is marked for rewriting', () => {
+  const { file } = tempDb();
+  oldFormatDb(file, [['m1', 'p', 0, [1, 2]], ['m1', 'p', 1, [3, 4]]]);
+  const { DatabaseSync } = require('node:sqlite');
+  const raw = new DatabaseSync(file);
+  raw.prepare("UPDATE series SET row = 'e1:garbage' WHERE idx = 1").run();
+  raw.close();
+  const history = openHistoryDb(file, { key: crypto.randomBytes(32) });
+  assert.deepEqual(history.load('m1', 'p'), [[1, 2]]);
+  assert.equal(history.isDamaged('m1', 'p'), true);
+  history.close();
+});
+
+test('a save rewrites only the blocks it touches: earlier blocks keep their exact ciphertext', () => {
+  const { file } = tempDb();
+  const history = openHistoryDb(file, { key: crypto.randomBytes(32), chunkRows: 8 });
+  history.transaction((db) => { for (let i = 0; i < 40; i += 1) db.upsert('m1', 'p', i, [i]); });
+  const { DatabaseSync } = require('node:sqlite');
+  const blocks = () => {
+    const raw = new DatabaseSync(file);
+    const all = raw.prepare("SELECT chunk, data FROM chunks WHERE monitor = 'm1' ORDER BY chunk").all();
+    raw.close();
+    return all.map((r) => r.data);
+  };
+  const before = blocks(); // five blocks of 8; every write has a fresh IV, so a rewritten block always changes
+  history.transaction((db) => { db.upsert('m1', 'p', 39, ['changed']); db.upsert('m1', 'p', 40, [40]); });
+  const after = blocks();
+  assert.equal(after.length, 6);
+  assert.deepEqual(after.slice(0, 4), before.slice(0, 4), 'blocks 0-3 untouched');
+  assert.notEqual(after[4], before[4]);
+  const rows = history.load('m1', 'p');
+  assert.equal(rows.length, 41);
+  assert.deepEqual(rows[39], ['changed']);
+  history.close();
+});
+
+test('history files that no longer belong to the app settings are deleted, the live one and other files are kept', () => {
+  const { file } = tempDb();
+  const dir = path.dirname(file);
+  const live = path.join(dir, 'sentinels-live.sqlite');
+  ['sentinels-live.sqlite', 'sentinels-live.sqlite-wal', 'sentinels-old.sqlite', 'sentinels-old.sqlite-wal', 'sentinels-old.sqlite-shm', 'notes.txt']
+    .forEach((name) => fs.writeFileSync(path.join(dir, name), 'x'));
+  const logs = [];
+  assert.equal(removeOtherHistoryFiles(live, 'sentinels-', (m) => logs.push(m)), 3);
+  const left = fs.readdirSync(dir).filter((name) => name.startsWith('sentinels-') || name === 'notes.txt').sort();
+  assert.deepEqual(left, ['notes.txt', 'sentinels-live.sqlite', 'sentinels-live.sqlite-wal']);
+  assert.ok(logs.some((m) => /deleted 3 history file/.test(m)));
 });

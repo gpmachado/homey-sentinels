@@ -8,7 +8,7 @@ const { VoltageEngine } = require('./lib/voltage-engine');
 const { isValidTimeZone, localTimeText } = require('./lib/time');
 const { punctuationToAscii } = require('./lib/text');
 const { DeviceDirectory } = require('./lib/device-directory');
-const { openHistoryDb } = require('./lib/history-db');
+const { openHistoryDb, removeOtherHistoryFiles } = require('./lib/history-db');
 const { setDecimalComma } = require('./lib/message-template');
 const { DEVICE_CACHE_REFRESH_MS, HISTORY_CONSOLIDATION_MS, STARTUP_GROUPS_DELAY_MS, STARTUP_CONSOLIDATION_DELAY_MS, EVENT_LOG_MAX, GROUP_POLL_INTERVAL_MS, AVAILABILITY_POLL_INTERVAL_MS, SAVE_DEBOUNCE_MS, roundTokens } = require('./lib/app/constants');
 
@@ -26,16 +26,23 @@ class StatisticTrackerApp extends Homey.App {
     this._startedAt = Date.now();
     this.buildInfo = buildInfo;
     // The bulky series live in a SQLite file under /userdata, not in settings (see lib/history-db.js).
-    // /userdata is served over plain HTTP on the LAN without authentication, so the file gets a random
+    // /userdata is served over plain HTTP on the LAN without authentication, so every row is encrypted with a key
+    // kept in the app settings (which are not served), and the file gets a random
     // name that is generated once and remembered; if the database can't be opened the store falls back
     // to keeping the series in settings.
-    this._history = openHistoryDb(`/userdata/${this._historyFileName()}`, { log: (message) => this.log(message) });
+    const openedAt = Date.now();
+    const historyFile = `/userdata/${this._historyFileName()}`;
+    // A history file under another name belongs to app settings that were lost (and its key with them): it can never be read again.
+    removeOtherHistoryFiles(historyFile, 'sentinels-', (message) => this.log(message));
+    this._history = openHistoryDb(historyFile, { log: (message) => this.log(message), key: this._historyKey() });
+    const loadingAt = Date.now();
     this.store = new SentinelStore(this.homey.settings, { history: this._history });
     await this.store.load();
+    const loadedAt = Date.now();
     if (this.store.migratedFrom) this.log(`Storage migrated from ${this.store.migratedFrom}.`);
     this.store.warnings.forEach((warning) => this.log(`Storage warning: ${warning}`));
     setDecimalComma(this.store.getMessageSettings().decimalComma);
-    this.log(`History storage: ${this._history ? `SQLite (${Math.round(this._history.sizeBytes() / 1024)} KB)` : 'settings key (SQLite unavailable)'}`);
+    this.log(`History storage: ${this._history ? `SQLite (${Math.round(this._history.sizeBytes() / 1024)} KB)` : 'settings key (SQLite unavailable)'}, opened in ${loadingAt - openedAt} ms, loaded in ${loadedAt - loadingAt} ms`);
     // The device list used to be persisted here; it now lives in memory only (see the gateway), and
     // the old copy would keep inflating every settings write.
     try { this.homey.settings.unset('deviceCache'); } catch (error) { /* nothing to remove */ }
@@ -179,8 +186,11 @@ class StatisticTrackerApp extends Homey.App {
     this._saveTimer = this.homey.setTimeout(() => {
       this._saveTimer = null;
       const startedAt = Date.now();
+      const first = !this._savedOnce;
+      this._savedOnce = true;
       this.store.save()
-        .then(() => this._debug(() => [`saved in ${Date.now() - startedAt} ms`]))
+        // The first save after the start is always logged: it is the one that lands among the start's own work.
+        .then(() => (first ? this.log(`first save in ${Date.now() - startedAt} ms`) : this._debug(() => [`saved in ${Date.now() - startedAt} ms`])))
         .catch((error) => this.error('Failed to save (debounced)', error));
     }, SAVE_DEBOUNCE_MS);
   }
@@ -206,6 +216,17 @@ class StatisticTrackerApp extends Homey.App {
     return new Promise((resolve, reject) => {
       this.homey.setTimeout(() => { Promise.resolve().then(fn).then(resolve, reject); }, 0);
     });
+  }
+
+  // The key that encrypts the history database, made once and kept in the app settings (deleted only with the app,
+  // like /userdata itself). A lost key costs the history, not the app: the rows read as unreadable and are rewritten.
+  _historyKey() {
+    let key = this.homey.settings.get('historyKey');
+    if (typeof key !== 'string' || Buffer.from(key, 'base64').length !== 32) {
+      key = require('crypto').randomBytes(32).toString('base64');
+      this.homey.settings.set('historyKey', key);
+    }
+    return Buffer.from(key, 'base64');
   }
 
   _historyFileName() {

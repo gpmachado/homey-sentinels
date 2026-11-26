@@ -89,7 +89,7 @@ test('the Settings page opens in German, translated, without an error or an aler
     assert.ok(rows.includes('Letzter Fehlervor 2 min: [Portas] group could not start watching (Not Found); retrying in 10 s'), rows.join(' / '));
     document.getElementById('status-copy-btn').click();
     const report = document.getElementById('status-report').value;
-    assert.match(report, /^Sentinels 1\.0\.13, build abc1234 \(2026-11-16\), Node v22\.23\.5, SQLite 3\.54\.1, running for 10 min/);
+    assert.match(report, /^Sentinels 1\.0\.14, build abc1234 \(2026-11-16\), Node v22\.23\.5, SQLite 3\.54\.1, running for 10 min/);
     assert.match(report, /CPU warnings 1\/12 \(9 min ago\)/);
     assert.match(report, /voltage #2: no reading yet, DEVICE MISSING/);
     // The error text can start with a name ('[Portas] group ...'): the report gives only its age.

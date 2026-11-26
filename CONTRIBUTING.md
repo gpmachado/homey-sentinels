@@ -72,7 +72,8 @@ method, so a typo or a method left in the wrong place fails the tests instead of
 1. **Read-only.** Nothing may send a command to a device. The API permission is used only to read.
 2. **Keep settings tiny.** `homey.settings.set` re-serialises the whole settings object on every write. The
    bulky history (periods, cycles) lives in SQLite under `/userdata` (`lib/history-db.js`); the store keeps
-   only small metadata in settings. One character above U+00FF doubles the memory of every settings write, so
+   only small metadata in settings. Homey serves `/userdata` on the local network without authentication, so every
+   block of 64 rows is encrypted (AES-256-GCM) with the `historyKey` kept in settings; never write anything readable there. One character above U+00FF doubles the memory of every settings write, so
    default messages are plain ASCII (`lib/text.js`).
 3. **Do not read the full device list casually.** The first full `getDevices()` costs memory that never comes
    back. It is read on demand through `DeviceDirectory`, and the availability scan reads it once per interval.

@@ -22,7 +22,7 @@ lib/app/                  The rest of the App's behaviour, one file per concern,
   constants.js                      shared constants and small formatters
 lib/                      Pure logic and storage (each file has a test)
   store.js, store/        Data and persistence: small metadata in Homey settings, the bulky series in SQLite
-  history-db.js           SQLite history under /userdata; storage-format.js: compact tuple rows
+  history-db.js           SQLite history under /userdata, rows in encrypted blocks of 64 (key in settings); storage-format.js: compact tuple rows
   activity-engine.js      Shared cycle/duration state machine (Activity + State monitors)
   voltage-engine.js       Episode-based over/undervoltage tracking
   statistics.js groups.js availability.js availability-scan.js widget-summaries.js   domain logic

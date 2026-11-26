@@ -6,7 +6,7 @@ const { App, fakeApp: baseApp } = require('./helpers/fake-app');
 
 function fakeApp() {
   return baseApp({
-    homey: { manifest: { version: '1.0.13' } },
+    homey: { manifest: { version: '1.0.14' } },
     buildInfo: { commit: 'abc1234', dirty: true, subject: 'x', commitDate: '2026-11-16T22:00:00-03:00' },
     _startedAt: 1000,
     _history: { sizeBytes: () => 2048 },
@@ -28,7 +28,7 @@ test('getDiagnostics reports build, storage, load and the last reading of each m
   app._rememberWarning('cpu', { count: 1, limit: 12 });
   app._rememberError(['Failed to poll groups', new Error('timeout')]);
   const d = app.getDiagnostics();
-  assert.equal(d.app.version, '1.0.13');
+  assert.equal(d.app.version, '1.0.14');
   assert.deepEqual(d.app.build, { commit: 'abc1234', dirty: true, subject: 'x', date: '2026-11-16T22:00:00-03:00' });
   assert.equal(d.app.startedAt, 1000);
   assert.deepEqual({ database: d.storage.database, sizeBytes: d.storage.sizeBytes, degraded: d.storage.degraded, lastSave: d.storage.lastSave }, { database: true, sizeBytes: 2048, degraded: false, lastSave: { at: 5000, ms: 12 } });
