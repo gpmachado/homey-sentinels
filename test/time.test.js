@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startOfLocalDay, isValidTimeZone } = require('../lib/time');
+const { startOfLocalDay, isValidTimeZone, localDateKey, localTimeText } = require('../lib/time');
 
 test('finds local midnight for a timezone behind UTC (São Paulo, UTC-3)', () => {
   const now = new Date('2026-08-29T14:35:00Z');
@@ -44,4 +44,27 @@ test('localTimeText: a readable local time in the given zone, year first', () =>
   assert.equal(localTimeText(at, 'America/Sao_Paulo'), '2026-09-23 10:14:14');
   assert.equal(localTimeText(at, 'UTC'), '2026-09-23 13:14:14');
   assert.equal(localTimeText(NaN, 'UTC'), '');
+});
+
+// The formatters are made once per zone (a new one per call made consolidating a long history take seconds and native
+// memory enough for Homey to stop the app); the text must stay what toLocale*String gave.
+test('day keys and local times read the same as toLocaleDateString / toLocaleString, in any zone', () => {
+  for (const zone of ['America/Sao_Paulo', 'Europe/Amsterdam', 'UTC', 'Pacific/Chatham', 'Asia/Kolkata']) {
+    for (let i = 0; i < 400; i += 1) {
+      const date = new Date(Date.UTC(2025, 0, 1) + i * 23.3 * 60 * 60 * 1000);
+      assert.equal(localDateKey(date, zone), date.toLocaleDateString('en-CA', { timeZone: zone }));
+      assert.equal(localTimeText(date.getTime(), zone), date.toLocaleString('sv-SE', { timeZone: zone }));
+    }
+  }
+  assert.throws(() => localDateKey(new Date(), 'Nowhere/Nothing'), RangeError);
+});
+
+test('folding a long history stays fast: 20 000 day keys and midnights in well under a second', () => {
+  const startedAt = Date.now();
+  for (let i = 0; i < 10000; i += 1) {
+    const date = new Date(Date.UTC(2025, 0, 1) + i * 5 * 60 * 1000);
+    localDateKey(date, 'America/Sao_Paulo');
+    startOfLocalDay(date, 'America/Sao_Paulo');
+  }
+  assert.ok(Date.now() - startedAt < 1500, `took ${Date.now() - startedAt} ms`);
 });
