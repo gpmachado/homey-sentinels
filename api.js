@@ -313,6 +313,7 @@ module.exports = {
     await homey.app.inAppContext(async () => {
       if (body.name !== undefined || body.deviceId !== undefined) await homey.app.updateStateMonitorIdentity(item, body);
       homey.app.store.updateStateMonitor(item, labels);
+      homey.app._nameStates(item);
       await homey.app.store.save();
       await homey.app._resolveStateContinuity(item); // a pause already going is judged by the new time
     });

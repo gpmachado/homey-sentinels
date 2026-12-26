@@ -153,6 +153,8 @@ class StatisticTrackerApp extends Homey.App {
       this._scheduleWithBackoff('Availability watchdog polling', () => this._pollAvailabilityWatchdogs(), AVAILABILITY_POLL_INTERVAL_MS);
       this._scheduleAvailabilityScan(0);
     }, graceMs);
+    // `filter`, not `some`: every monitor has to be named.
+    if (Object.values(this.store.data.stateMonitors).filter((monitor) => this._nameStates(monitor)).length) this._scheduleSave();
     // Resuming a monitor needs its device: right after a Homey reboot the apps start before the
     // devices are ready, so a failed attempt is retried with growing waits instead of leaving the
     // monitor silent until the next restart.

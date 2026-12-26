@@ -78,6 +78,18 @@
     "finished": "%monitor% er nå %label% (%count% i dag)"
   },
   "stateTypes": {
+    "presence": {
+      "true": "Opptatt",
+      "false": "Ledig"
+    },
+    "motion": {
+      "true": "Med bevegelse",
+      "false": "Uten bevegelse"
+    },
+    "active": {
+      "true": "Aktiv",
+      "false": "Inaktiv"
+    },
     "open": {
       "true": "Åpen",
       "false": "Lukket"

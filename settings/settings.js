@@ -131,7 +131,7 @@ function onHomeyReady(Homey) {
     return Promise.all([api('GET', '/devices'), fetchLiveLists(), api('GET', '/availability-settings'), api('GET', '/availability-scan')]).then(function (results) {
       page.allDevices = results[0];
       page.setAvailabilityData(results[2], results[3]);
-      page.renderScanTiles();
+      page.renderScanStatus();
       page.renderDeviceList();
       page.deviceListLoading = !results[0].length;
       renderLiveLists(results[1], page.allDevices);

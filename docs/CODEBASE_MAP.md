@@ -131,6 +131,7 @@ Token counts are from the scanner.
 | `groups.js` | `GROUP_TYPES`, judging, group statistics | 1495 |
 | `availability.js` | Watchdog verdict, settings normalisation, `isNotFoundError` | 1482 |
 | `availability-scan.js` | Pure all-device judging | 836 |
+| `device-units.js` | Channels of one physical device as one unit | 800 |
 | `usage-pattern.js` | 7x24 grid from cycles | 2465 |
 | `insights-replay.js` | Rebuilds history by replaying Insights through the real engine | 1030 |
 | `widget-summaries.js` | Pure widget data shaping | 1971 |

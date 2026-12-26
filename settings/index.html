@@ -212,6 +212,8 @@
           <select id="state-add-type">
             <option value="open">Open / closed</option>
             <option value="onoff">On / off</option>
+            <option value="presence">Occupied / free</option>
+            <option value="motion">Motion / no motion</option>
             <option value="rain">Raining / dry</option>
             <option value="">My own words</option>
           </select>
@@ -786,12 +788,18 @@
       <button type="button" id="availability-defaults-btn">Watchdog defaults</button>
       <button type="button" id="availability-cleanup-btn" class="hidden">Remove watchdogs of missing devices</button>
     </div>
-    <details id="availability-apps" class="hidden">
-      <summary>Apps: skip some, or give them a longer silence limit</summary>
-      <p class="hint">Tick an app to leave its devices out of the scan (virtual devices that only report when used). Or type hours next to it to give that app its own silence limit: solar panels are quiet all night, so 36 h keeps a real failure visible without a daily false alarm.</p>
-      <div class="device-list" id="availability-apps-body"></div>
-    </details>
-    <input type="text" id="availability-filter" placeholder="Filter by name...">
+    <p class="hint">Devices that work are folded by app: tap an app to see them, to give it a longer silence limit (solar panels are quiet all night: 36 h), or press Ignore app for virtual devices. The channels of a power strip or wall switch count as one device.</p>
+    <div class="filter-row">
+      <input type="text" id="availability-filter" placeholder="Filter by name...">
+      <select id="availability-kind" title="Type of device">
+        <option value="">All types</option>
+        <option value="sensor">Sensors</option>
+        <option value="light">Lights</option>
+        <option value="switch">Switches and plugs</option>
+        <option value="climate">Climate</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
     <div class="entity-list" id="availability-body"><div class="entity-empty">Loading…</div></div>
 
     <div id="availability-defaults-form-wrapper" class="hidden modal-overlay">

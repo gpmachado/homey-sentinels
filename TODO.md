@@ -132,11 +132,11 @@ diagnostic log lines. Pending from the suggestions: a sun-aware silence limit fo
 
 ### Sun-aware silence limit for solar inverters (Deye, Hoymiles): pending, decided 2026-10-12 to leave for later
 
-Inverters are silent all night, so today the answer is a longer limit per app (36 h in Settings > Availability > Apps), which also hides a
+Inverters are silent all night, so today the answer is a longer limit per app (36 h in Settings > Availability, inside the app), which also hides a
 real daytime failure for a day and a half. The better rule counts silence only while the sun is up (or only outside a quiet window), so a
 failure at noon shows after a few hours. It touches: `lib/availability-scan.js` and `watchdogVerdict` in `lib/availability.js` (silence minus
 the quiet part), the store (`availabilityExclusions`, like `appHours`), the Apps list in Settings, and the client-side "Silent" badge in
-`settings/settings.js` (it recomputes the silence itself, so it would need the same subtraction or a verdict from the server).
+`settings/availability.js` (it recomputes the silence itself, so it would need the same subtraction or a verdict from the server).
 Two designs: (1) real sunrise/sunset from the Homey's location: needs the latitude and longitude, and it is not verified that they can be
 read without a new permission (`homey:manager:geolocation`), which would weigh on the review; (2) a quiet window per app in local time
 (for example 18:00-06:00): no location and no permission, but a fixed rule on the clock. Leaning to (2) first; (1) later if the

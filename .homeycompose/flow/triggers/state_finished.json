@@ -1,14 +1,14 @@
 {
   "title": {
-    "en": "State session finished",
-    "da": "Statussession afsluttet",
-    "de": "Zustandssitzung beendet",
-    "es": "Sesión de estado terminada",
-    "fr": "Session d'état terminée",
-    "it": "Sessione di stato terminata",
-    "nl": "Statussessie beëindigd",
-    "no": "Statusøkt avsluttet",
-    "sv": "Statussession avslutad"
+    "en": "State no longer active",
+    "da": "Tilstand ikke længere aktiv",
+    "de": "Zustand nicht mehr aktiv",
+    "es": "Estado desactivado",
+    "fr": "État devenu inactif",
+    "it": "Stato non più attivo",
+    "nl": "Status niet meer actief",
+    "no": "Tilstand ikke lenger aktiv",
+    "sv": "Tillstånd inte längre aktivt"
   },
   "titleFormatted": {
     "en": "[[monitor]] is no longer active",

@@ -67,3 +67,16 @@ test('a capability subscription delivers numbers, booleans and enum or string va
   ['Rinse', true, 5, null, undefined, '', NaN].forEach((value) => emit(value));
   assert.deepEqual(seen, ['Running', 'Rinse', true, 5]);
 });
+
+test('listDevices names the app of each device from one of its drivers, read once; an app without a name keeps null', async () => {
+  const asked = [];
+  const named = new HomeyDeviceGateway({});
+  const devices = { a: { id: 'a', name: 'A', ownerUri: 'homey:app:x', driverId: 'x:one' }, b: { id: 'b', name: 'B', ownerUri: 'homey:app:x', driverId: 'x:two' }, c: { id: 'c', name: 'C', ownerUri: 'homey:app:gone', driverId: 'gone:one' } };
+  named._getApi = async () => ({
+    devices: { getDevices: async () => devices }, zones: { getZones: async () => ({}) },
+    drivers: { getDriver: async ({ id }) => { asked.push(id); if (id === 'gone:one') throw new Error('Not Found'); return { ownerName: 'App X' }; } }
+  });
+  assert.deepEqual((await named.listDevices()).map((d) => d.appName), ['App X', 'App X', null]);
+  await named.listDevices();
+  assert.deepEqual(asked, ['x:two', 'gone:one', 'gone:one']); // the unknown one is asked again
+});

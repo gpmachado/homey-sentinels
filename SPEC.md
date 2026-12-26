@@ -124,8 +124,9 @@ in the first place.
 - Deliberately a **separate monitor kind**, not a mode flag on the Activity monitor — kept
   distinct so the Add form can't offer a numeric-only capability where a boolean one is
   required (mirrors the filter already in place for the Voltage form).
-- The Add form's *Type of sensor* (`type`: `open`, `onoff`, `rain`) fills the labels, and for rain the messages, from
-  `stateTypes` in `locales/`. It is not stored: afterwards the monitor just has those labels and messages.
+- The Add form's *Type of sensor* (`type`: `open`, `onoff`, `presence`, `motion`, `rain`) fills the labels, and for rain the messages, from
+  `stateTypes` in `locales/`. It is not stored: afterwards the monitor just has those labels and messages. A label left
+  empty gets the words for its capability (`_nameStates`), or `Active` / `Inactive`.
 - Tokens are duration/count only — no power/energy/current, since those aren't meaningful here.
 - Duration formatting shows seconds below one minute (`humanDuration`) — a door session is
   frequently shorter than a minute, unlike a power cycle.
@@ -256,6 +257,10 @@ the same rules (`lib/availability.js`):
   reports when pressed is "silent" all day); unavailable and low battery always are. Devices, zones and whole
   apps (`ownerUri`, for virtual devices such as Linked Switches) can be ignored, and an app can carry its own
   silence limit (`availabilityExclusions.appHours`, e.g. 36 h for solar panels, quiet all night).
+- **Units** (`lib/device-units.js`): the channels of one physical device (same `data` except `subDeviceId`, `channel` or `endpoint`)
+  are one unit for the scan and the tab: one count, one problem, and a watchdog or exclusion on a channel holds for all.
+  The device list carries only `unitId`, never `data`. It also carries `appName`, read from one driver per app (`ownerName`), so no
+  extra scope is needed.
 
 Signals per device: the driver's `available` flag, `lastSeenAt` older than the threshold (a device
 never seen is not called stale), and `measure_battery` at or below the warning percent. The defaults

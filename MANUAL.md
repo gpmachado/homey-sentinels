@@ -80,7 +80,7 @@ chose (see [Messages and language](#messages-and-language)).
   one member is wrong, and again when all are right. A member without a reading is not counted as closed or off: a check
   lists it, and the group does not report that all is right until it has one. A door with both a contact sensor and an opener
   is read through the sensor.
-- **Availability**: checks every device once an hour: not reporting, unavailable, low battery. Add a **watchdog**
+- **Availability**: checks every device once an hour: not reporting, unavailable, low battery. Problems come first, the rest is folded by app, and a power strip or wall switch is one device. Add a **watchdog**
   to a device you want its own triggers and limit for.
 
 ### What changes this value?
@@ -122,7 +122,7 @@ was.
 Phase B* and that pair with every other monitor. Pick the line you want. A monitor you add later is not included until you choose
 again.
 
-> **WHEN** State session started · *Any state monitor in Sentinels* \
+> **WHEN** State became active · *Any state monitor in Sentinels* \
 > **THEN** Send notification: `[[message]]` at `[[time]]`
 
 ### Which monitors have a Flow?

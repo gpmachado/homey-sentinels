@@ -197,10 +197,20 @@ input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus {
 .tile.is-warn .tile-count { color: var(--color-warn); }
 .tile.active { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-bg); }
 
-/* Apps the scan can skip: the tick box, and next to it that app's own silence limit in hours */
-.app-row { display: flex; align-items: center; gap: 6px; }
-.app-row label { flex: 1 1 auto; min-width: 0; }
-.app-row .app-hours { width: 64px; margin: 0; padding: 4px 6px; }
+/* Availability: the type filter next to the search, and the devices folded by app */
+.filter-row { display: flex; gap: 8px; align-items: center; }
+.filter-row input { flex: 1 1 auto; min-width: 0; }
+.filter-row select { flex: 0 1 auto; width: auto; max-width: 45%; }
+.fold { border-bottom: 1px solid var(--color-border); }
+.fold summary { display: flex; align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "\25B8"; color: var(--color-muted); }
+.fold[open] summary::before { content: "\25BE"; }
+.fold-text { flex: 1 1 auto; min-width: 0; }
+.fold-title { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.fold-note { font-size: 12px; color: var(--color-muted); }
+.app-row { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 12px; font-weight: 400; color: var(--color-muted); }
+.app-row .app-hours { flex: 0 0 64px; width: 64px; margin: 0; padding: 4px 6px; }
 
 /* Group members that Homey no longer has: shown in the edit form so they can be removed */
 .group-missing { border: 1px solid var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }

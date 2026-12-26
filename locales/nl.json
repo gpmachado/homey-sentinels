@@ -78,6 +78,18 @@
     "finished": "%monitor% is nu %label% (%count% vandaag)"
   },
   "stateTypes": {
+    "presence": {
+      "true": "Bezet",
+      "false": "Vrij"
+    },
+    "motion": {
+      "true": "Met beweging",
+      "false": "Zonder beweging"
+    },
+    "active": {
+      "true": "Actief",
+      "false": "Inactief"
+    },
     "open": {
       "true": "Open",
       "false": "Gesloten"

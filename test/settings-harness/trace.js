@@ -23,8 +23,17 @@ window.runTrace = async () => {
 
   // The Availability tab: scan tiles, the device list in its sections (watched, other, ignored, no longer in Homey), the
   // badges and each row's actions, then a name filter and a tapped scan tile
-  const avail = () => ({ tiles: $('availability-scan-tiles').innerHTML, stamp: $('availability-scan-stamp').textContent.replace(/last scan .*? \. Silent/, 'last scan X. Silent'), body: $('availability-body').innerHTML, apps: $('availability-apps-body') ? $('availability-apps-body').innerHTML : null, cleanupHidden: $('availability-cleanup-btn').classList.contains('hidden') });
+  const avail = () => ({ tiles: $('availability-scan-tiles').innerHTML, stamp: $('availability-scan-stamp').textContent.replace(/last scan .*? \. Silent/, 'last scan X. Silent'), body: $('availability-body').innerHTML, cleanupHidden: $('availability-cleanup-btn').classList.contains('hidden') });
   rec('availability | list', avail());
+  const folds = () => [...document.querySelectorAll('#availability-body .fold')];
+  for (let i = 0; i < folds().length; i += 1) click(folds()[i].querySelector('summary'));
+  await wait();
+  rec('availability | every fold opened', avail().body);
+  let hm = mark(); const hoursBox = document.querySelector('#availability-body .app-hours'); hoursBox.value = '36'; hoursBox.dispatchEvent(new Event('change', { bubbles: true })); await wait(4300); // the page asks for the new scan 4 s later
+  rec('availability | hours of an app, folds stay open', { calls: since(hm), open: folds().filter((f) => f.open).length });
+  const kindBox = $('availability-kind'); kindBox.value = 'switch'; kindBox.dispatchEvent(new Event('change', { bubbles: true })); await wait();
+  rec('availability | switches only', avail().body);
+  kindBox.value = ''; kindBox.dispatchEvent(new Event('change', { bubbles: true })); await wait();
   const filterBox = $('availability-filter'); filterBox.value = 'plug'; filterBox.dispatchEvent(new Event('input', { bubbles: true })); await wait();
   rec('availability | filtered by name', avail().body);
   filterBox.value = ''; filterBox.dispatchEvent(new Event('input', { bubbles: true })); await wait();

@@ -78,6 +78,18 @@
     "finished": "%monitor% agora está %label% (%count% hoje)"
   },
   "stateTypes": {
+    "presence": {
+      "true": "Ocupado",
+      "false": "Livre"
+    },
+    "motion": {
+      "true": "Com movimento",
+      "false": "Sem movimento"
+    },
+    "active": {
+      "true": "Ativo",
+      "false": "Inativo"
+    },
     "open": {
       "true": "Aberto",
       "false": "Fechado"

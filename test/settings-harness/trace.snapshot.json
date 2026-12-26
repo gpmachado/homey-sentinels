@@ -13,15 +13,27 @@
  },
  {
   "name": "availability | list",
-  "hash": "101f57bc646d"
+  "hash": "92f27957f106"
+ },
+ {
+  "name": "availability | every fold opened",
+  "hash": "06ff981d0adb"
+ },
+ {
+  "name": "availability | hours of an app, folds stay open",
+  "hash": "7c993894379b"
+ },
+ {
+  "name": "availability | switches only",
+  "hash": "eaa3bd8f9257"
  },
  {
   "name": "availability | filtered by name",
-  "hash": "1a0c90890574"
+  "hash": "aef11bf90a0e"
  },
  {
   "name": "availability | stale tile tapped",
-  "hash": "226612bdb01a"
+  "hash": "67a45776b896"
  },
  {
   "name": "availability | remove watchdog",
@@ -29,7 +41,7 @@
  },
  {
   "name": "availability | ignore app",
-  "hash": "b355b9dfb581"
+  "hash": "e4ca74338904"
  },
  {
   "name": "activity edit | submit while closed",

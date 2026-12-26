@@ -351,7 +351,7 @@ function setupMonitorForms(page) {
   }
   function suggestStateType() {
     var family = fieldValue('state-add-capability').split('.')[0];
-    document.getElementById('state-add-type').value = { alarm_contact: 'open', alarm_open: 'open', alarm_opendoor: 'open', onoff: 'onoff', alarm_rain: 'rain' }[family] || '';
+    document.getElementById('state-add-type').value = { alarm_contact: 'open', alarm_open: 'open', alarm_opendoor: 'open', onoff: 'onoff', alarm_occupancy: 'presence', alarm_presence: 'presence', alarm_motion: 'motion', alarm_rain: 'rain' }[family] || '';
     refreshStateLabels();
   }
   document.getElementById('state-add-type').addEventListener('change', refreshStateLabels);

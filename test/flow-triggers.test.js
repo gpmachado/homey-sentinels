@@ -102,6 +102,19 @@ test('names with commas choose several, and the card runs for each of them only'
   for (const [id, runs] of [['v1', true], ['v2', true], ['v3', false]]) assert.equal(await card.run({ monitor: both }, { monitorId: id }), runs, id);
 });
 
+test('a state monitor without labels gets the words for its sensor, and typed ones stay', () => {
+  const { app } = fakeApp();
+  app.store.getMessageSettings = () => ({ messageLanguage: 'en' });
+  const named = (capability, more = {}) => { const monitor = { capability, trueLabel: 'True', falseLabel: 'False', ...more }; app._nameStates(monitor); return [monitor.trueLabel, monitor.falseLabel]; };
+  assert.deepEqual(named('alarm_occupancy'), ['Occupied', 'Free']);
+  assert.deepEqual(named('alarm_contact.door'), ['Open', 'Closed']);
+  assert.deepEqual(named('alarm_motion'), ['With motion', 'Without motion']);
+  assert.deepEqual(named('alarm_tamper'), ['Active', 'Inactive']);
+  assert.deepEqual(named('onoff', { activeValues: ['Running'] }), ['Active', 'Inactive']);
+  assert.deepEqual(named('alarm_contact', { trueLabel: 'Ajar' }), ['Ajar', 'Closed']);
+  assert.equal(app._nameStates({ capability: 'alarm_contact', trueLabel: 'Open', falseLabel: 'Closed' }), false);
+});
+
 test('a search that does not match "Any" leaves it out', async () => {
   const cards = fakeApp();
   const list = await cards['cards.started'].autocomplete.monitor('bomba');

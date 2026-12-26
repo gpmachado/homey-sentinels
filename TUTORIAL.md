@@ -131,8 +131,8 @@ tracked; the labels are only for reading.
 
 | Moment | Card | Tokens |
 |---|---|---|
-| door opens | **State session started** | `label` = `Open`, `time`, `timestamp`, `message` = `Porta da frente is now Open` |
-| door closes 12 minutes later | **State session finished** | `label` = `Closed`, `duration` = `720`, `duration_human` = `12 min`, `count` = `1`, `message` = `Porta da frente is now Closed (1 today)` |
+| door opens | **State became active** | `label` = `Open`, `time`, `timestamp`, `message` = `Porta da frente is now Open` |
+| door closes 12 minutes later | **State no longer active** | `label` = `Closed`, `duration` = `720`, `duration_human` = `12 min`, `count` = `1`, `message` = `Porta da frente is now Closed (1 today)` |
 
 If the sensor's device also reports power or energy, those tokens are filled in too; otherwise they are `0`.
 **Get state statistics** gives `cycle_count`, `true_duration` / `false_duration` (seconds), their labels,
@@ -141,15 +141,15 @@ the median and percentiles and the trend, with the same rules as section 2.
 ### Rain: the same monitor, another type of sensor
 
 **Set up.** **Add state monitor**, device: the rain sensor. *Type of sensor* is already on rain, so the labels (`Raining` / `Dry`)
-and both messages are filled in, in your *Default message language*. The other types are open / closed, on / off and your own words.
+and both messages are filled in, in your *Default message language*. The other types are open / closed, on / off, occupied / free, motion / no motion and your own words.
 
 **Sample run.** It rains from 11:00 to 11:25 and from 13:00 to 14:20.
 
 | Moment | Card | Tokens |
 |---|---|---|
-| 11:00 | **State session started** | `label` = `Raining`, `message` = `It started raining (Rain)` |
-| 11:25 | **State session finished** | `label` = `Dry`, `duration` = `1500`, `duration_human` = `25 min`, `count` = `1`, `message` = `It stopped raining after 25 min (1 today)` |
-| 14:20 | **State session finished** | `duration` = `4800`, `duration_human` = `1 h 20 min`, `count` = `2`, `message` = `It stopped raining after 1 h 20 min (2 today)` |
+| 11:00 | **State became active** | `label` = `Raining`, `message` = `It started raining (Rain)` |
+| 11:25 | **State no longer active** | `label` = `Dry`, `duration` = `1500`, `duration_human` = `25 min`, `count` = `1`, `message` = `It stopped raining after 25 min (1 today)` |
+| 14:20 | **State no longer active** | `duration` = `4800`, `duration_human` = `1 h 20 min`, `count` = `2`, `message` = `It stopped raining after 1 h 20 min (2 today)` |
 
 With *Português* the last message is `Parou de chover depois de 1 h 20 min (2 hoje)`.
 

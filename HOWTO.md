@@ -123,9 +123,10 @@ a plain on/off switch you don't have power data for.
    - **Label when true** / **Label when false**: name the two states in your own words — e.g.
      "Open"/"Closed" for a door, "Detected"/"Clear" for a motion sensor. There's no "which one
      is active" choice to get backwards: both directions are tracked and reported side by
-     side, the labels are purely for readability. If you leave them blank they default to
-     "True"/"False".
-2. **"State session started"** / **"State session finished"** fire on every transition into/out
+     side, the labels are purely for readability. If you leave them blank they
+     follow the sensor: Open/Closed, On/Off, Occupied/Free, With motion/Without motion,
+     Raining/Dry, or Active/Inactive for anything else.
+2. **"State became active"** / **"State no longer active"** fire on every transition into/out
    of the raw `true` value — each carries a `label` token (the state it just entered) plus
    duration on "finished". They work the same way as Activity Monitor's triggers, minus
    power/energy tokens (they don't apply here).
@@ -224,11 +225,19 @@ defaults, about two minutes after the app starts and then once an hour:
 - **Low battery** — `measure_battery` at or below the warning percent (30 by default).
 
 Settings → Availability shows a tile for each, and tapping a tile filters the list. **Scan now**
-runs it right away. Each row has an amber **Silent N d** badge when a device says `available` but
-has gone quiet — battery sensors never flip that flag when they die. At the top of the tab the **Availability tracking** switch turns the all-devices scan on or off (off: only devices
-with a watchdog are watched; turning it on scans at once). Each device without a watchdog also has a **Track** switch: turn it off and the scan leaves that
-device out (it still shows in the list), turn it on again to bring it back. The **Apps** list lets you tick whole apps that the scan should not monitor (virtual devices that
-only report when used, such as a light switched by a Flow) and give an app its **own silence limit in
+runs it right away. The list starts with what **needs attention**, then the devices with a watchdog. The devices that work are
+folded by app (tap one to open it), followed by the ones with **no report yet** and the **ignored** ones. A search box
+and a type filter (sensors, lights, switches and plugs, climate) narrow it down. An amber **Silent N d** badge marks a
+device that says `available` but has gone quiet — battery sensors never flip that flag when they die.
+
+**One device, one row.** The sockets of a power strip and the gangs of a wall switch are separate devices in Homey but one
+radio, so they count and are reported once, under the name of the main channel (`Strip (+4)` in a message). A
+watchdog or *Track* off on one channel holds for all of them.
+
+At the top of the tab the **Availability tracking** switch turns the all-devices scan on or off (off: only devices with a
+watchdog are watched and nothing is announced, but the tab still shows what is wrong; turning it on scans at once). Turn
+**Track** off to leave one device out, or press **Ignore app** for all devices of an app (virtual devices that only report when used);
+both move to *Ignored*, where they can be brought back. Inside an app you can give it its **own silence limit in
 hours** — solar panels are silent all night, so 36 h there keeps a real failure visible without a daily
 false alarm.
 
@@ -293,8 +302,8 @@ Open the app's Settings from Homey. Three tabs:
   (state, stats, a small trend sparkline) and per row **Edit** and **Messages**, with the other actions (Pattern,
   Rebuild from Insights, Reset stats, Delete) in a **⋯** menu. A shared
   Today/7 Days/30 Days period selector applies across all three.
-- **Availability** — the scan tiles and **Scan now**, **Watchdog defaults**, the **Apps** list, and every
-  Homey device with its badge, last seen and its Add/Edit/Remove watchdog actions and its Track switch.
+- **Availability** — the scan tiles and **Scan now**, **Watchdog defaults**, and every
+  physical device, problems first and the rest folded by app, with its badge, last seen and its Add/Edit/Remove watchdog actions and its Track switch.
 - **Groups** — existing groups (with a "Check now" for a live status, the state Flow holds and a
   reset for it) and the Add/Edit form.
 

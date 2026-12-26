@@ -3442,15 +3442,15 @@
       },
       {
         "title": {
-          "en": "State session finished",
-          "da": "Statussession afsluttet",
-          "de": "Zustandssitzung beendet",
-          "es": "Sesión de estado terminada",
-          "fr": "Session d'état terminée",
-          "it": "Sessione di stato terminata",
-          "nl": "Statussessie beëindigd",
-          "no": "Statusøkt avsluttet",
-          "sv": "Statussession avslutad"
+          "en": "State no longer active",
+          "da": "Tilstand ikke længere aktiv",
+          "de": "Zustand nicht mehr aktiv",
+          "es": "Estado desactivado",
+          "fr": "État devenu inactif",
+          "it": "Stato non più attivo",
+          "nl": "Status niet meer actief",
+          "no": "Tilstand ikke lenger aktiv",
+          "sv": "Tillstånd inte längre aktivt"
         },
         "titleFormatted": {
           "en": "[[monitor]] is no longer active",
@@ -3723,15 +3723,15 @@
       },
       {
         "title": {
-          "en": "State session started",
-          "da": "Statussession startet",
-          "de": "Zustandssitzung gestartet",
-          "es": "Sesión de estado iniciada",
-          "fr": "Session d'état démarrée",
-          "it": "Sessione di stato iniziata",
-          "nl": "Statussessie gestart",
-          "no": "Statusøkt startet",
-          "sv": "Statussession startad"
+          "en": "State became active",
+          "da": "Tilstand blev aktiv",
+          "de": "Zustand wurde aktiv",
+          "es": "Estado activado",
+          "fr": "État devenu actif",
+          "it": "Stato diventato attivo",
+          "nl": "Status werd actief",
+          "no": "Tilstand ble aktiv",
+          "sv": "Tillstånd blev aktivt"
         },
         "titleFormatted": {
           "en": "[[monitor]] became active",

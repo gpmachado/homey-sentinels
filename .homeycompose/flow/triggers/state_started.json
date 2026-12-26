@@ -1,14 +1,14 @@
 {
   "title": {
-    "en": "State session started",
-    "da": "Statussession startet",
-    "de": "Zustandssitzung gestartet",
-    "es": "Sesión de estado iniciada",
-    "fr": "Session d'état démarrée",
-    "it": "Sessione di stato iniziata",
-    "nl": "Statussessie gestart",
-    "no": "Statusøkt startet",
-    "sv": "Statussession startad"
+    "en": "State became active",
+    "da": "Tilstand blev aktiv",
+    "de": "Zustand wurde aktiv",
+    "es": "Estado activado",
+    "fr": "État devenu actif",
+    "it": "Stato diventato attivo",
+    "nl": "Status werd actief",
+    "no": "Tilstand ble aktiv",
+    "sv": "Tillstånd blev aktivt"
   },
   "titleFormatted": {
     "en": "[[monitor]] became active",
