@@ -73,3 +73,13 @@ test('ensure() waits for the read and reuses it while it is fresh', async () => 
   assert.deepEqual(await directory.ensure(), [{ id: 'x' }]); // still fresh: no second read
   assert.equal(directory.status().count, 1);
 });
+
+test('every list read is handed to onRead, a failed read is not', async () => {
+  const seen = [];
+  let fail = false;
+  const directory = new DeviceDirectory({ gateway: { listDevices: async () => { if (fail) throw new Error('offline'); return [{ id: 'x' }]; } }, onRead: (list) => seen.push(list.length) });
+  await directory.ensure(0);
+  fail = true;
+  await directory.ensure(-1);
+  assert.deepEqual(seen, [1]);
+});

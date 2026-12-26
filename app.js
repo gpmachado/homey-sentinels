@@ -71,7 +71,8 @@ class StatisticTrackerApp extends Homey.App {
       gateway: this.gateway,
       defer: (fn) => this.homey.setTimeout(fn, 0),
       log: (message) => this.log(message),
-      error: (message, error) => this.error(message, error)
+      error: (message, error) => this.error(message, error),
+      onRead: (devices) => this._followDeviceNames(devices)
     });
     // Every trigger card hands its number tokens to the Flow rounded (3 decimals, like the message templates):
     // a kWh total summed from small steps otherwise shows up as 3.9199999999999997 in the Flow's own text.

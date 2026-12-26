@@ -90,3 +90,26 @@ test('flagging a monitor missing stops a retry loop already in flight, instead o
   assert.equal(app.timers.length, 0); // ...so it logged nothing and scheduled nothing further
   assert.equal([...app.logs, ...app.errors].filter((l) => l.includes('could not start watching')).length, 3); // only failures #1-#3 logged
 });
+
+test('a device renamed in Homey gets its new name in monitors, zone items and groups; names given by the user stay', async () => {
+  const app = await fakeApp();
+  let saves = 0;
+  app._scheduleSave = () => { saves += 1; };
+  const { data } = app.store;
+  const named = monitor(app, 'a', 'dev1');
+  named.name = 'Device dev1'; // the same text as the device's old name: still the monitor's own name
+  data.temperatureMonitors.t = { id: 't', name: 'Room', deviceId: 'gone', deviceName: 'Old sensor', linkedMonitorId: 'device:ac', linkedDeviceName: 'AC' };
+  data.zoneMonitors.z = { id: 'z', name: 'Kitchen', items: [{ deviceId: 'dev1', deviceName: 'Device dev1', name: 'Device dev1 (Phase A)' }, { deviceId: 'dev1', deviceName: 'Device dev1', name: 'Device dev1' }] };
+  data.groups.g = { id: 'g', name: 'Doors', devices: [{ id: 'dev1', name: 'Device dev1' }, { id: 'gone', name: 'Old sensor' }] };
+  const devices = [{ id: 'dev1', name: 'Pump' }, { id: 'ac', name: 'Air conditioner' }];
+  app._followDeviceNames(devices);
+  assert.equal(named.deviceName, 'Pump');
+  assert.equal(named.name, 'Device dev1');
+  assert.equal(data.temperatureMonitors.t.deviceName, 'Old sensor'); // not in the list: kept
+  assert.equal(data.temperatureMonitors.t.linkedDeviceName, 'Air conditioner');
+  assert.deepEqual(data.zoneMonitors.z.items.map((item) => item.name), ['Pump (Phase A)', 'Pump']);
+  assert.deepEqual(data.groups.g.devices.map((device) => device.name), ['Pump', 'Old sensor']);
+  assert.equal(saves, 1);
+  app._followDeviceNames(devices); // nothing new: nothing saved
+  assert.equal(saves, 1);
+});

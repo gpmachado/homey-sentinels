@@ -106,7 +106,8 @@ conditioner look the same.
 is one rain. The pause counts as active, and the *finished* message comes 20 minutes after the real end, with the right duration.
 
 **Edit** on a monitor can rename it or move it to another device without losing its history. **Reset stats** clears
-the numbers and keeps the setup.
+the numbers and keeps the setup. A device renamed in Homey gets its new name here too, the next time the app reads the list of
+devices (opening Settings does that); the name you gave the monitor stays.
 
 ## Flows
 
