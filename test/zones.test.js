@@ -203,3 +203,11 @@ test('the list sends every field of the Settings fixture', async () => {
   const missing = (wanted, got) => Object.keys(wanted).filter((key) => !(key in got));
   assert.deepEqual([missing(fixture[0], sent), missing(fixture[0].energyItems[0], sent.energyItems[0]), missing(fixture[0].readings[0], sent.readings[0]), missing(fixture[0].items[0], sent.items[0])], [[], [], [], []]);
 });
+
+test('a measurement that is no number (a self-test, a direction in words) cannot be followed', async () => {
+  const { app } = await runtime(kitchen());
+  const thermo = { id: 'smoke', name: 'Smoke', capabilities: ['measure_selftest', 'measure_smoke_density'], capabilitiesObj: { measure_selftest: { type: 'boolean', value: false }, measure_smoke_density: { type: 'number', value: 0, units: 'dB/m' } } };
+  app.gateway.getDevice = async () => thermo;
+  await assert.rejects(app._zoneItemsFrom(['smoke|measure_selftest']), /Choose energy meters/);
+  assert.equal((await app._zoneItemsFrom(['smoke|measure_smoke_density'])).length, 1);
+});

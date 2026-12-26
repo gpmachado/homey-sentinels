@@ -211,4 +211,10 @@ function silenceLabel(ms) {
   return hours < 48 ? hours + ' h' : Math.floor(hours / 24) + ' d';
 }
 
+// Some measurements are no number: a self-test (yes or no), a wind direction in words. One of unknown type counts as a number.
+function isNumberCapability(device, id) {
+  var type = device.capabilitiesObj && device.capabilitiesObj[id] && device.capabilitiesObj[id].type;
+  return !type || type === 'number';
+}
+
 function byName(a, b) { return a.name.localeCompare(b.name); }

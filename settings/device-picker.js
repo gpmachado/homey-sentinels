@@ -1,4 +1,4 @@
-/* global t, byName */
+/* global t, byName, isNumberCapability */
 
 // The Capability -> Zone -> Device -> phase pickers of the monitor forms, filled from the loaded device list.
 function setupDevicePicker(page) {
@@ -25,7 +25,7 @@ function setupDevicePicker(page) {
     if (kind === 'voltage') return caps.filter(function (c) { return c.indexOf('measure_voltage') === 0; });
     if (kind === 'temperature') return caps.filter(function (c) { return c.indexOf('measure_temperature') === 0; });
     // Any other number a device measures; power, voltage, temperature and battery have their own monitors.
-    if (kind === 'range') return caps.filter(function (c) { return /^measure_/.test(c) && !/^measure_(power|voltage|temperature|battery)(\.|$)/.test(c); });
+    if (kind === 'range') return caps.filter(function (c) { return /^measure_/.test(c) && !/^measure_(power|voltage|temperature|battery)(\.|$)/.test(c) && isNumberCapability(device, c); });
     if (kind === 'state') return caps.filter(function (c) {
       var type = device.capabilitiesObj && device.capabilitiesObj[c] && device.capabilitiesObj[c].type;
       if (type !== 'boolean' && type !== 'enum' && type !== 'string') return false;

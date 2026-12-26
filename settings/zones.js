@@ -1,4 +1,4 @@
-/* global t, openModal, closeModal, formatEnergy, formatReading, escapeHtml, renderSparkline, actionLink, fieldValue, byName */
+/* global t, openModal, closeModal, formatEnergy, formatReading, escapeHtml, renderSparkline, actionLink, fieldValue, byName, isNumberCapability */
 
 // Zone monitors: the list, and one form that adds and edits them.
 function setupZoneMonitors(page) {
@@ -10,7 +10,7 @@ function setupZoneMonitors(page) {
 
   // Energy meters, and everything a device measures except power, voltage and battery (their own monitors follow those).
   function measurements(device) {
-    return device.capabilities.filter(function (cap) { return /^meter_power(\.|$)/.test(cap) || (/^measure_/.test(cap) && !/^measure_(power|voltage|battery)(\.|$)/.test(cap)); });
+    return device.capabilities.filter(function (cap) { return isNumberCapability(device, cap) && (/^meter_power(\.|$)/.test(cap) || (/^measure_/.test(cap) && !/^measure_(power|voltage|battery)(\.|$)/.test(cap))); });
   }
   function itemsOf(device) {
     return measurements(device).map(function (cap) {
